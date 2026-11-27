@@ -1,0 +1,16 @@
+{
+  "name": "layerspace-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MVP local do LayerSpace - assistente de composição 2.5D",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.16"
+  }
+}
