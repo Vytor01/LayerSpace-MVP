@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#51446f">
+  <meta name="description" content="LayerSpace - assistente local para organizar composição 2.5D.">
+  <title>LayerSpace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="LayerSpace - início" data-action="go-home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>Layer<span class="brand-light">Space</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="local-indicator"><span class="status-dot"></span> Local · SQLite</span>
+        <button class="icon-button help-button" data-action="help" aria-label="Ajuda" title="Ajuda">?</button>
+      </div>
+    </header>
+
+    <main id="homeView" class="view home-view">
+      <section class="home-heading">
+        <div>
+          <p class="eyebrow">SEU ESPAÇO DE COMPOSIÇÃO 2.5D</p>
+          <h1>Projects<span class="heading-period">.</span></h1>
+          <p class="subheading">Organize seus projetos, profundidade e propriedades em um só lugar.</p>
+        </div>
+        <button class="primary-button create-project-button" data-action="new-project"><span class="plus-icon">+</span> Novo projeto</button>
+      </section>
+
+      <section class="project-toolbar" aria-label="Pesquisar projetos">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.3 4.3"></path></svg>
+          <input id="projectSearch" type="search" placeholder="Buscar projeto..." autocomplete="off">
+          <kbd>/</kbd>
+        </div>
+        <span id="projectCount" class="muted-count">0 projetos</span>
+      </section>
+
+      <section id="projectGrid" class="project-grid" aria-live="polite"></section>
+      <section id="homeEmpty" class="empty-state hidden">
+        <div class="empty-illustration"><span class="empty-cube">◇</span><span class="empty-spark">✦</span></div>
+        <h2>Nenhum projeto por aqui ainda</h2>
+        <p>Crie seu primeiro projeto para começar a organizar os layers.</p>
+        <button class="primary-button" data-action="new-project"><span class="plus-icon">+</span> Criar primeiro projeto</button>
+      </section>
+      <section id="searchEmpty" class="empty-state compact-empty hidden">
+        <h2>Nenhum resultado encontrado</h2>
+        <p>Tente buscar por outro nome.</p>
+      </section>
+    </main>
+
+    <main id="editorView" class="view editor-view hidden">
+      <div class="editor-heading">
+        <div class="editor-title-group">
+          <button class="back-button" data-action="go-home" aria-label="Voltar aos projetos">←</button>
+          <div>
+            <div class="breadcrumb">PROJECTS <span>/</span> EDITOR</div>
+            <h1 id="editorProjectName">Projeto</h1>
+          </div>
+        </div>
+        <div class="editor-heading-actions">
+          <span class="autosave-label"><span class="status-dot"></span> Salvamento no banco ativo</span>
+          <button class="secondary-button" data-action="edit-project">Editar projeto</button>
+          <button class="more-button" data-action="delete-project" title="Excluir projeto" aria-label="Excluir projeto">⋯</button>
+        </div>
+      </div>
+
+      <section class="workspace-card depth-card">
+        <div class="section-topline">
+          <div>
+            <p class="eyebrow">VISÃO GERAL</p>
+            <h2>Depth space</h2>
+            <p class="section-description">Visualização dos layers ao longo do eixo de profundidade Z.</p>
+          </div>
+          <div class="depth-legend"><span class="legend-camera"></span> Câmera fixa <span class="legend-layer"></span> Layer</div>
+        </div>
+        <div id="depthTrack" class="depth-track" aria-label="Eixo de profundidade"></div>
+        <div class="depth-footer">
+          <span><span id="depthLayerCount">0</span> layers neste projeto</span>
+          <span class="depth-hint">Selecione um marcador para ver suas propriedades</span>
+        </div>
+      </section>
+
+      <div class="editor-grid">
+        <section class="workspace-card layers-card">
+          <div class="section-topline layer-list-heading">
+            <div>
+              <p class="eyebrow">ESTRUTURA</p>
+              <h2>Os layers</h2>
+            </div>
+            <button class="primary-button small-button" data-action="new-layer"><span class="plus-icon">+</span> Adicionar</button>
+          </div>
+          <div class="layer-search search-box compact-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.3 4.3"></path></svg>
+            <input id="layerSearch" type="search" placeholder="Buscar layer..." autocomplete="off">
+          </div>
+          <div id="layerList" class="layer-list" aria-live="polite"></div>
+          <div class="layers-footnote">Cada layer mantém suas próprias referências.</div>
+        </section>
+
+        <section class="workspace-card properties-card">
+          <div id="noLayerSelected" class="no-layer-state">
+            <div class="selection-icon">⌖</div>
+            <h2>Selecione um layer</h2>
+            <p>As propriedades de World e Editor aparecerão aqui.</p>
+            <button class="secondary-button" data-action="new-layer">Adicionar primeiro layer</button>
+          </div>
+          <div id="layerProperties" class="hidden">
+            <div class="properties-heading">
+              <div>
+                <p class="eyebrow">PROPRIEDADES DO LAYER</p>
+                <h2 id="selectedLayerTitle">Layer</h2>
+              </div>
+              <button class="danger-ghost" data-action="delete-layer">Excluir</button>
+            </div>
+            <form id="layerNameForm" class="layer-name-form">
+              <label for="layerName">Nome</label>
+              <div class="inline-field"><input id="layerName" maxlength="60" required><button class="text-button" type="submit">Salvar nome</button></div>
+            </form>
+            <div class="property-columns">
+              <form id="worldForm" class="property-group">
+                <div class="property-group-title"><span class="group-icon world-icon">◈</span><div><h3>World</h3><p>Posição no espaço 3D</p></div></div>
+                <div class="field-grid world-fields">
+                  <label class="field"><span>X</span><input id="worldX" type="number" step="any" required></label>
+                  <label class="field"><span>Y</span><input id="worldY" type="number" step="any" required></label>
+                  <label class="field full-field"><span>Z · Profundidade</span><input id="worldZ" type="number" step="any" required></label>
+                </div>
+                <div class="reference-status" id="worldStatus">Referência ainda não definida</div>
+                <button class="define-button" type="submit">Definir World <span>↗</span></button>
+              </form>
+              <form id="editorForm" class="property-group">
+                <div class="property-group-title"><span class="group-icon editor-icon">▣</span><div><h3>Editor</h3><p>Valores para o editor de vídeo</p></div></div>
+                <div class="field-grid">
+                  <label class="field"><span>X</span><input id="editorX" type="number" step="any" required></label>
+                  <label class="field"><span>Y</span><input id="editorY" type="number" step="any" required></label>
+                  <label class="field full-field"><span>Escala (%)</span><input id="editorScale" type="number" min="0.01" step="any" required></label>
+                </div>
+                <div class="reference-status" id="editorStatus">Referência ainda não definida</div>
+                <button class="define-button" type="submit">Definir Editor <span>↗</span></button>
+              </form>
+            </div>
+            <div class="mvp-note"><span>i</span><p><strong>Sobre o MVP:</strong> Definir salva os valores e registra a referência individual deste layer. O recálculo entre World e Editor ainda não faz parte desta versão.</p></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="projectModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <form id="projectForm" class="modal-card">
+      <button class="modal-close" type="button" data-action="close-modal" aria-label="Fechar">×</button>
+      <p class="eyebrow">WORKSPACE</p>
+      <h2 id="projectModalTitle">Novo projeto</h2>
+      <p class="modal-description">Dê um nome ao seu espaço de composição.</p>
+      <label class="form-label" for="projectName">Nome do projeto</label>
+      <input id="projectName" class="modal-input" maxlength="80" placeholder="Ex.: Cena da floresta" required>
+      <label class="form-label" for="projectDescription">Descrição <span class="optional-label">opcional</span></label>
+      <textarea id="projectDescription" class="modal-input modal-textarea" maxlength="300" placeholder="Uma pequena descrição..." rows="3"></textarea>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-action="close-modal">Cancelar</button><button class="primary-button" type="submit" id="projectSubmit">Criar projeto</button></div>
+    </form>
+  </div>
+
+  <div id="layerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="layerModalTitle">
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <form id="layerForm" class="modal-card small-modal-card">
+      <button class="modal-close" type="button" data-action="close-modal" aria-label="Fechar">×</button>
+      <p class="eyebrow">ESTRUTURA DO PROJETO</p>
+      <h2 id="layerModalTitle">Adicionar layer</h2>
+      <p class="modal-description">Cada layer terá suas próprias propriedades e referências.</p>
+      <label class="form-label" for="newLayerName">Nome do layer</label>
+      <input id="newLayerName" class="modal-input" maxlength="60" placeholder="Ex.: Personagem principal" required>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-action="close-modal">Cancelar</button><button class="primary-button" type="submit">Adicionar layer</button></div>
+    </form>
+  </div>
+
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <section class="modal-card help-card">
+      <button class="modal-close" type="button" data-action="close-modal" aria-label="Fechar">×</button>
+      <p class="eyebrow">GUIA RÁPIDO</p>
+      <h2 id="helpTitle">Como usar o LayerSpace</h2>
+      <ol class="help-list">
+        <li><strong>Crie um projeto.</strong><span>Cada projeto tem seus próprios layers.</span></li>
+        <li><strong>Adicione os layers.</strong><span>Use nomes diferentes dentro do mesmo projeto.</span></li>
+        <li><strong>Defina World.</strong><span>Informe X, Y e Z e salve a referência espacial.</span></li>
+        <li><strong>Defina Editor.</strong><span>Informe X, Y e escala e salve a referência do editor.</span></li>
+      </ol>
+      <p class="help-warning">Esta versão não executa recálculos. A câmera é fixa e não possui posição armazenada.</p>
+    </section>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
