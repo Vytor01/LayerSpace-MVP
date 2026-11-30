@@ -54,10 +54,6 @@ LayerSpace_MVP/
 │   ├── schema.sql
 │   └── consultas_exemplo.sql
 ├── data/ # O arquivo SQLite é criado aqui ao iniciar
-├── docs/
-│   ├── DOCUMENTACAO_TECNICA.md
-│   ├── MANUAL_DO_USUARIO.md
-│   └── RELATORIO_DE_TESTES.md
 ├── public/
 │   ├── app.js
 │   ├── index.html
@@ -73,9 +69,5 @@ LayerSpace_MVP/
 ├── README.md
 └── server.js
 ```
-
---Git e GitHub
-
-O projeto já contém um repositório Git local com quatro commits de montagem. Configure seu nome/e-mail e conecte-o ao repositório remoto seguindo `docs/MANUAL_DO_USUARIO.md`, seção Publicar no GitHub.
 
 
