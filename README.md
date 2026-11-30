@@ -1,3 +1,5 @@
+(use git clone para obter o histórico de commits)
+
 --LayerSpace - MVP
 
 Assistente local para organizar projetos de composição 2.5D e registrar propriedades World/Editor dos layers.
